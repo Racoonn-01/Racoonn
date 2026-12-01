@@ -35,12 +35,12 @@ export default function RoomsPage() {
           databases.listDocuments(
             appwriteConfig.databaseId,
             appwriteConfig.roomCollectionId,
-            [Query.equal("vendorId", user.$id)]
+            [Query.equal("vendorId", user.$id), Query.limit(500)]
           ),
           databases.listDocuments(
             appwriteConfig.databaseId,
             appwriteConfig.propertyCollectionId,
-            [Query.equal("vendorId", user.$id)]
+            [Query.equal("vendorId", user.$id), Query.limit(500)]
           )
         ]);
         setRooms(roomsRes.documents);

@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import NewsletterWidget from '@/components/blog/NewsletterWidget';
 import { Search, ChevronRight, Calendar, Clock, Map, TrendingUp, Compass, Newspaper, Mail, Eye } from 'lucide-react';
 import Image from 'next/image';
 import { databases } from '@/lib/appwrite/config';
@@ -301,28 +302,7 @@ export default async function BlogPage() {
           </div>
 
           {/* Newsletter Widget */}
-          <div className="bg-[#F07B75] rounded-xl p-8 text-white text-center">
-            <div className="w-12 h-12 rounded-full border border-white/30 flex items-center justify-center mx-auto mb-4">
-              <Mail size={22} className="text-white" />
-            </div>
-            <h3 className="text-xl font-bold mb-3">Stay Updated!</h3>
-            <p className="text-white/90 text-sm mb-6 leading-relaxed px-2">
-              Subscribe to our newsletter and get the latest travel tips and exclusive offers straight to your inbox.
-            </p>
-            <form className="space-y-3">
-              <input 
-                type="email" 
-                placeholder="Enter your email" 
-                className="w-full px-4 py-3 rounded bg-white text-slate-800 placeholder:text-slate-400 outline-none text-sm"
-              />
-              <button 
-                type="button" 
-                className="w-full bg-[#1F2937] hover:bg-slate-900 text-white font-bold py-3 rounded text-sm transition-colors"
-              >
-                Subscribe Now
-              </button>
-            </form>
-          </div>
+          <NewsletterWidget />
 
         </div>
       </div>

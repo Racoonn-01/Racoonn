@@ -5,11 +5,11 @@ import {
   View,
   ScrollView,
   TouchableOpacity,
-  Image,
   SafeAreaView,
   StatusBar,
   ActivityIndicator,
 } from 'react-native';
+import { Image } from 'expo-image';
 import {
   Heart,
   MapPin,
@@ -315,7 +315,7 @@ export default function WishlistScreen() {
                     activeOpacity={0.92}
                     onPress={() => router.push(`/hotel/${item.id}` as any)}
                   >
-                    <Image source={{ uri: item.image }} style={styles.savedItemImage} />
+                    <Image source={{ uri: item.image }} style={styles.savedItemImage} contentFit="cover" cachePolicy="memory-disk" transition={150} />
 
                     <View style={styles.savedItemBody}>
                       <View style={styles.savedItemTopRow}>
@@ -390,7 +390,7 @@ export default function WishlistScreen() {
                     activeOpacity={0.92}
                     onPress={() => router.push(`/packages/${pkg.id}` as any)}
                   >
-                    <Image source={{ uri: pkg.image }} style={styles.savedItemImage} />
+                    <Image source={{ uri: pkg.image }} style={styles.savedItemImage} contentFit="cover" cachePolicy="memory-disk" transition={150} />
 
                     <View style={styles.savedItemBody}>
                       <View style={styles.savedItemTopRow}>

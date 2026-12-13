@@ -19,7 +19,8 @@ import {
   FileText,
   MessageSquare, 
   LifeBuoy, 
-  Megaphone, 
+  Megaphone,
+  Mail, 
   AlertTriangle, 
   Shield, 
   Settings,
@@ -66,6 +67,7 @@ const operationsItems: NavItem[] = [
   { title: "Reviews", url: "/admin/reviews", icon: MessageSquare, key: "Reviews" },
   { title: "Support", url: "/admin/support", icon: LifeBuoy, key: "Support" },
   { title: "Marketing", url: "/admin/marketing", icon: Megaphone, key: "Marketing" },
+  { title: "Subscribers", url: "/admin/subscribers", icon: Mail, key: "Subscribers" },
 ]
 
 const systemItems: NavItem[] = [

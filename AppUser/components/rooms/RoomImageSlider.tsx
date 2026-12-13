@@ -3,7 +3,6 @@ import {
   StyleSheet,
   View,
   Text,
-  Image,
   ScrollView,
   TouchableOpacity,
   Modal,
@@ -11,6 +10,7 @@ import {
   SafeAreaView,
   StatusBar,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { X } from 'lucide-react-native';
 import Colors from '@/constants/Colors';
 import { REAL_ROOM_IMAGE } from '@/constants/RealImages';
@@ -90,7 +90,9 @@ export default function RoomImageSlider({
             <Image
               source={{ uri: imgUri }}
               style={styles.image}
-              resizeMode="cover"
+              contentFit="cover"
+              cachePolicy="memory-disk"
+              transition={150}
             />
           </TouchableOpacity>
         ))}
@@ -162,7 +164,8 @@ export default function RoomImageSlider({
                 <Image
                   source={{ uri: imgUri }}
                   style={styles.lightboxImage}
-                  resizeMode="contain"
+                  contentFit="contain"
+                  cachePolicy="memory-disk"
                 />
               </View>
             ))}
@@ -181,7 +184,7 @@ export default function RoomImageSlider({
                       idx === lightboxIndex && styles.lightboxThumbActive,
                     ]}
                   >
-                    <Image source={{ uri: imgUri }} style={styles.thumbImage} resizeMode="cover" />
+                    <Image source={{ uri: imgUri }} style={styles.thumbImage} contentFit="cover" cachePolicy="memory-disk" />
                   </TouchableOpacity>
                 ))}
               </ScrollView>

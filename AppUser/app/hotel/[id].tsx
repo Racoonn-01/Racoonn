@@ -4,7 +4,7 @@ import {
   Text,
   View,
   ScrollView,
-  Image,
+  FlatList,
   TouchableOpacity,
   SafeAreaView,
   StatusBar,
@@ -18,6 +18,7 @@ import {
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   MapPin,
@@ -1434,13 +1435,26 @@ export default function PropertyDetailScreen() {
             </TouchableOpacity>
           </View>
 
-          <ScrollView contentContainerStyle={styles.galleryScroll}>
-            {hotel.images.map((imgUrl: string, index: number) => (
-              <View key={index} style={styles.fullPhotoWrapper}>
-                <Image source={{ uri: imgUrl }} style={styles.fullPhoto} resizeMode="cover" />
+          <FlatList
+            data={hotel.images}
+            keyExtractor={(_, index) => String(index)}
+            contentContainerStyle={styles.galleryScroll}
+            initialNumToRender={3}
+            maxToRenderPerBatch={3}
+            windowSize={5}
+            removeClippedSubviews={true}
+            renderItem={({ item: imgUrl }: { item: string }) => (
+              <View style={styles.fullPhotoWrapper}>
+                <Image
+                  source={{ uri: imgUrl }}
+                  style={styles.fullPhoto}
+                  contentFit="cover"
+                  cachePolicy="memory-disk"
+                  transition={150}
+                />
               </View>
-            ))}
-          </ScrollView>
+            )}
+          />
         </SafeAreaView>
       </Modal>
 

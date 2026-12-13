@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import nodemailer from "nodemailer";
 import { appwriteServer } from "@/lib/appwrite/server";
 import { ID, Query } from "node-appwrite";
 
@@ -99,6 +100,13 @@ export async function createBlog(data: {
     );
 
     revalidatePath("/cms/blogs");
+
+    if (data.status === "Published") {
+      notifyBlogSubscribers({ title: data.title, slug, excerpt: data.excerpt }).catch((err) =>
+        console.warn("Blog subscriber notification error:", err)
+      );
+    }
+
     return { success: true, message: "Blog created successfully" };
   } catch (error) {
     console.error("Error creating blog:", error);
@@ -182,5 +190,67 @@ export async function updateBlog(id: string, data: {
   } catch (error) {
     console.error("Error updating blog:", error);
     throw new Error("Failed to update blog");
+  }
+}
+
+async function notifyBlogSubscribers(blog: { title: string; slug: string; excerpt: string }) {
+  const subsRes = await appwriteServer.databases.listDocuments(
+    DATABASE_ID,
+    "newsletter_subscribers",
+    [Query.equal("status", "subscribed"), Query.limit(5000)]
+  );
+
+  if (!subsRes.documents.length) return;
+
+  const transporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST || "smtp.gmail.com",
+    port: Number(process.env.SMTP_PORT) || 587,
+    secure: Number(process.env.SMTP_PORT) === 465,
+    auth: {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS,
+    },
+  });
+
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://racoonn.com";
+  const blogUrl = `${siteUrl}/blog/${blog.slug}`;
+
+  for (const sub of subsRes.documents) {
+    const email = String(sub.email || "").trim();
+    const token = String(sub.token || "").trim();
+    if (!email) continue;
+
+    const unsubscribeUrl = `${siteUrl}/api/newsletter/unsubscribe?email=${encodeURIComponent(email)}&token=${encodeURIComponent(token)}`;
+
+    try {
+      await transporter.sendMail({
+        from: `"Racoonn" <${process.env.SMTP_USER || "info@racoonn.com"}>`,
+        to: email,
+        subject: `New Blog: ${blog.title}`,
+        headers: {
+          "List-Unsubscribe": `<${unsubscribeUrl}>`,
+          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        },
+        html: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #1e293b;">
+            <p style="font-size: 12px; font-weight: bold; color: #F07B75; text-transform: uppercase; letter-spacing: 1px;">New on Racoonn Blog</p>
+            <h2 style="color: #1F2937; margin-top: 4px; margin-bottom: 12px;">${blog.title}</h2>
+            <p style="font-size: 15px; line-height: 1.6; color: #475569;">${blog.excerpt}</p>
+            <div style="margin: 28px 0;">
+              <a href="${blogUrl}" style="background-color: #F07B75; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">
+                Read Full Blog
+              </a>
+            </div>
+            <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;" />
+            <p style="font-size: 12px; color: #64748b;">
+              Don't want to receive blog updates anymore?
+              <a href="${unsubscribeUrl}" style="color: #F07B75; font-weight: bold; text-decoration: underline;">Unsubscribe</a>
+            </p>
+          </div>
+        `,
+      });
+    } catch (err) {
+      console.warn(`Failed to send blog email to ${email}:`, err);
+    }
   }
 }

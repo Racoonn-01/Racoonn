@@ -5,9 +5,9 @@ import {
   View,
   ScrollView,
   TouchableOpacity,
-  Image,
   ActivityIndicator,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { Heart, ChevronRight, Star, MapPin } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import Colors from '@/constants/Colors';
@@ -210,7 +210,7 @@ export default function DynamicPopularStaysSection() {
                     onPress={() => router.push(`/hotel/${item.id}` as any)}
                   >
                     <View style={styles.imageBox}>
-                      <Image source={{ uri: item.image }} style={styles.image} />
+                      <Image source={{ uri: item.image }} style={styles.image} contentFit="cover" cachePolicy="memory-disk" />
                       <TouchableOpacity
                         style={styles.heartBtn}
                         onPress={() => toggleSavedHotel(item.id)}

@@ -3,12 +3,12 @@ import {
   StyleSheet,
   Text,
   View,
-  ScrollView,
+  FlatList,
   TouchableOpacity,
-  Image,
   ActivityIndicator,
   Dimensions,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { Heart, ChevronRight, Star, MapPin } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import Colors from '@/constants/Colors';
@@ -26,6 +26,7 @@ export default function ExplorePopularStaysSection() {
   const savedHotelIds = profile?.savedHotels || [];
   const [stays, setStays] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [navigatingId, setNavigatingId] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchPopularStaysData() {
@@ -79,8 +80,9 @@ export default function ExplorePopularStaysSection() {
 
   if (loading) {
     return (
-      <View style={styles.loadingContainer}>
+      <View style={[styles.loadingContainer, { gap: 8 }]}>
         <ActivityIndicator size="small" color={Colors.brand.coral} />
+        <Text style={{ fontSize: 13, fontWeight: '600', color: '#64748B' }}>Loading Popular Stays...</Text>
       </View>
     );
   }
@@ -107,26 +109,57 @@ export default function ExplorePopularStaysSection() {
       </View>
 
       {/* Horizontal Carousel */}
-      <ScrollView
+      <FlatList
         horizontal
+        data={stays}
+        keyExtractor={(item) => item.id}
         showsHorizontalScrollIndicator={false}
         snapToInterval={CARD_WIDTH + 16}
         decelerationRate="fast"
         snapToAlignment="start"
         contentContainerStyle={styles.scrollContent}
-      >
-        {stays.map((item) => {
+        initialNumToRender={3}
+        maxToRenderPerBatch={3}
+        windowSize={5}
+        removeClippedSubviews={true}
+        getItemLayout={(_, index) => ({
+          length: CARD_WIDTH + 16,
+          offset: (CARD_WIDTH + 16) * index,
+          index,
+        })}
+        renderItem={({ item }) => {
           const isSaved = savedHotelIds.includes(item.id);
           return (
             <TouchableOpacity
-              key={item.id}
               style={styles.card}
               activeOpacity={0.9}
-              onPress={() => router.push(`/hotel/${item.id}` as any)}
+              onPress={() => {
+                if (navigatingId) return;
+                setNavigatingId(item.id);
+                router.push(`/hotel/${item.id}` as any);
+                setTimeout(() => setNavigatingId(null), 800);
+              }}
             >
               {/* Image Container with Top-Right Heart Button */}
               <View style={styles.imageContainer}>
-                <Image source={{ uri: item.image }} style={styles.cardImage} />
+                <Image source={{ uri: item.image }} style={styles.cardImage} contentFit="cover" cachePolicy="memory-disk" />
+                {navigatingId === item.id && (
+                  <View
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      backgroundColor: 'rgba(15, 23, 42, 0.45)',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      zIndex: 10,
+                    }}
+                  >
+                    <ActivityIndicator size="large" color="#FFFFFF" />
+                  </View>
+                )}
                 <TouchableOpacity
                   style={styles.heartBtn}
                   onPress={() => toggleSavedHotel(item.id)}
@@ -175,8 +208,8 @@ export default function ExplorePopularStaysSection() {
               </View>
             </TouchableOpacity>
           );
-        })}
-      </ScrollView>
+        }}
+      />
     </View>
   );
 }

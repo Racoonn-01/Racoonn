@@ -12,3 +12,22 @@
 -keep class com.facebook.react.turbomodule.** { *; }
 
 # Add any project specific keep options here:
+
+# Expo Modules & React Native
+-keep class expo.modules.** { *; }
+-keep class com.swmansion.worklets.** { *; }
+-keep class com.facebook.react.** { *; }
+-keep class com.facebook.jni.** { *; }
+-keep class com.facebook.hermes.** { *; }
+
+# Razorpay
+-keep class com.razorpay.** { *; }
+-dontwarn com.razorpay.**
+
+# OkHttp / Okio
+-dontwarn okhttp3.**
+-dontwarn okio.**
+
+# SoLoader & Yoga
+-keep class com.facebook.soloader.** { *; }
+-keep class com.facebook.yoga.** { *; }

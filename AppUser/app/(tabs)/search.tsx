@@ -4,8 +4,8 @@ import {
   Text,
   View,
   ScrollView,
+  FlatList,
   TouchableOpacity,
-  Image,
   SafeAreaView,
   StatusBar,
   ActivityIndicator,
@@ -17,6 +17,7 @@ import {
   PanResponder,
   KeyboardAvoidingView,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import {
   Star,
@@ -1881,17 +1882,16 @@ export default function SearchScreen() {
         </View>
       )}
 
-      {/* Stays List ScrollView */}
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.staysScrollContent, { paddingBottom: bottomNavPadding }]}
-      >
-        {loading ? (
+      {/* Stays List FlatList */}
+      {loading ? (
+        <View style={[styles.staysScrollContent, { paddingBottom: bottomNavPadding }]}>
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color={Colors.brand.coral} />
             <Text style={styles.loadingText}>Finding verified stays...</Text>
           </View>
-        ) : filteredStays.length === 0 ? (
+        </View>
+      ) : filteredStays.length === 0 ? (
+        <View style={[styles.staysScrollContent, { paddingBottom: bottomNavPadding }]}>
           <View style={styles.emptyContainer}>
             <MapPin size={48} color="#CBD5E1" style={{ marginBottom: 14 }} />
             <Text style={styles.emptyTitle}>No Places Found</Text>
@@ -1913,19 +1913,28 @@ export default function SearchScreen() {
               <Text style={styles.resetFiltersBtnText}>Reset All Filters</Text>
             </TouchableOpacity>
           </View>
-        ) : (
-          filteredStays.map((stay) => {
+        </View>
+      ) : (
+        <FlatList
+          data={filteredStays}
+          keyExtractor={(stay) => stay.id}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[styles.staysScrollContent, { paddingBottom: bottomNavPadding }]}
+          initialNumToRender={5}
+          maxToRenderPerBatch={5}
+          windowSize={5}
+          removeClippedSubviews={Platform.OS === 'android'}
+          renderItem={({ item: stay }) => {
             const isSaved = savedIds.includes(stay.id);
             return (
               <TouchableOpacity
-                key={stay.id}
                 style={styles.stayCard}
                 activeOpacity={0.92}
                 onPress={() => navigateToStay(stay.id)}
               >
                 {/* Stay Photo Header */}
                 <View style={styles.stayImageContainer}>
-                  <Image source={{ uri: stay.image }} style={styles.stayImage} resizeMode="cover" />
+                  <Image source={{ uri: stay.image }} style={styles.stayImage} contentFit="cover" cachePolicy="memory-disk" transition={150} />
 
                   {/* Rating Tag */}
                   <View style={styles.ratingBadge}>
@@ -1997,9 +2006,9 @@ export default function SearchScreen() {
                 </View>
               </TouchableOpacity>
             );
-          })
-        )}
-      </ScrollView>
+          }}
+        />
+      )}
 
       {/* Filter Slideup Modal */}
       <Modal

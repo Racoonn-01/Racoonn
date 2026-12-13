@@ -9,6 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Colors from '@/constants/Colors';
 import AnimatedSplashScreen from '../components/shared/AnimatedSplashScreen';
 import InitialPermissionsModal from '../components/shared/InitialPermissionsModal';
+import OfflineNotice from '../components/shared/OfflineNotice';
 import { useNotificationObserver, registerForPushNotificationsAsync } from '../services/notificationService';
 
 // Prevent splash screen from auto hiding before app is ready
@@ -92,6 +93,7 @@ export default function RootLayout() {
     <RootErrorBoundary>
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
+          <OfflineNotice />
           {showAnimatedSplash ? (
             <AnimatedSplashScreen onAnimationFinish={() => setShowAnimatedSplash(false)} />
           ) : (

@@ -73,6 +73,7 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomNavPadding }]}
         bounces={true}
+        removeClippedSubviews={Platform.OS === 'android'}
       >
         {/* Hero Section — background image + floating search card */}
         <HeroSection openNotifCounter={openNotifTrigger} />

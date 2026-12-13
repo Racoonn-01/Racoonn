@@ -3,7 +3,10 @@
     "name": "Racoonn",
     "slug": "AppUser",
     "version": "1.0.0",
-    "scheme": ["racoonn", "appwrite-callback-6a3bce6900381359c3ce"],
+    "scheme": [
+      "racoonn",
+      "appwrite-callback-6a3bce6900381359c3ce"
+    ],
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "ios": {
@@ -53,7 +56,10 @@
           "color": "#FF5A5F"
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      "expo-image",
+      "expo-status-bar",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true

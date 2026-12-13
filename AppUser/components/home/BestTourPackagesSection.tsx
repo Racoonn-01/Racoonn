@@ -4,10 +4,11 @@ import {
   Text,
   View,
   ScrollView,
+  FlatList,
   TouchableOpacity,
-  Image,
   Dimensions,
 } from 'react-native';
+import { Image } from 'expo-image';
 import {
   LayoutGrid,
   Mountain,
@@ -147,21 +148,31 @@ export default function BestTourPackagesSection() {
       </ScrollView>
 
       {/* Tour Package Cards Horizontal Slider (One Card at a Time) */}
-      <ScrollView
+      <FlatList
         horizontal
+        data={filteredPackages}
+        keyExtractor={(pkg) => pkg.id}
         showsHorizontalScrollIndicator={false}
         snapToInterval={CARD_WIDTH + 16}
         decelerationRate="fast"
         snapToAlignment="start"
         contentContainerStyle={styles.cardsSliderContent}
-      >
-        {filteredPackages.map((pkg) => {
+        initialNumToRender={3}
+        maxToRenderPerBatch={3}
+        windowSize={5}
+        removeClippedSubviews={true}
+        getItemLayout={(_, index) => ({
+          length: CARD_WIDTH + 16,
+          offset: (CARD_WIDTH + 16) * index,
+          index,
+        })}
+        renderItem={({ item: pkg }) => {
           const isSaved = savedHotelIds.includes(pkg.id);
           return (
-            <View key={pkg.id} style={styles.card}>
+            <View style={styles.card}>
               {/* Image Carousel */}
               <View style={styles.cardImageContainer}>
-                <Image source={{ uri: pkg.images[0] }} style={styles.cardImage} />
+                <Image source={{ uri: pkg.images[0] }} style={styles.cardImage} contentFit="cover" cachePolicy="memory-disk" />
                 <View style={styles.badge}>
                   <Text style={styles.badgeText}>{pkg.badge}</Text>
                 </View>
@@ -221,8 +232,8 @@ export default function BestTourPackagesSection() {
               </View>
             </View>
           );
-        })}
-      </ScrollView>
+        }}
+      />
 
       {/* 🌟 View All Packages Button */}
       <TouchableOpacity

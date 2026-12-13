@@ -5,9 +5,9 @@ import {
   View,
   ScrollView,
   TouchableOpacity,
-  Image,
   Dimensions,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { MapPin, ArrowRight } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import Colors from '@/constants/Colors';
@@ -70,7 +70,7 @@ export default function PopularDestinationsSection() {
             activeOpacity={0.9}
             onPress={() => router.push('/stays' as any)}
           >
-            <Image source={{ uri: dest.image }} style={styles.cardImage} />
+            <Image source={{ uri: dest.image }} style={styles.cardImage} contentFit="cover" cachePolicy="memory-disk" />
             <View style={styles.darkGradientOverlay} />
 
             {/* Top Left City Tag */}

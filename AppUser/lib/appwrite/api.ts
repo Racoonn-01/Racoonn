@@ -109,11 +109,20 @@ export async function getProperties(): Promise<any[]> {
   return [];
 }
 
-export function getImageUrl(imageId: string): string {
+export function getImageUrl(imageId: string, width = 800, quality = 80): string {
   if (!imageId) return '';
-  if (imageId.startsWith('http') || imageId.startsWith('data:')) return imageId;
+  if (imageId.startsWith('data:')) return imageId;
+  if (imageId.startsWith('http')) {
+    // Convert Appwrite /view URLs to /preview with width & quality for fast mobile loading
+    if (imageId.includes('/storage/buckets/') && imageId.includes('/view')) {
+      const previewUrl = imageId.replace('/view', '/preview');
+      const sep = previewUrl.includes('?') ? '&' : '?';
+      return `${previewUrl}${sep}width=${width}&quality=${quality}`;
+    }
+    return imageId;
+  }
   try {
-    return storage.getFileViewURL(appwriteConfig.roomBucketId, imageId).toString();
+    return storage.getFilePreviewURL(appwriteConfig.roomBucketId, imageId, width, 0, undefined, quality).toString();
   } catch {
     return '';
   }

@@ -9,7 +9,7 @@ export async function getProperties() {
     const response = await databases.listDocuments(
       DATABASE_ID,
       PROPERTY_COLLECTION_ID,
-      [Query.orderDesc('$createdAt'), Query.limit(100)]
+      [Query.orderDesc('$createdAt'), Query.limit(500)]
     );
     // Only show approved or active properties in the User Portal
     return response.documents.filter((p: Record<string, unknown>) => {

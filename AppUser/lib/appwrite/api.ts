@@ -8,7 +8,7 @@ export async function getProperties(): Promise<any[]> {
     const response = await databases.listDocuments(
       appwriteConfig.databaseId,
       appwriteConfig.propertyCollectionId,
-      [Query.orderDesc('$createdAt'), Query.limit(100)]
+      [Query.orderDesc('$createdAt'), Query.limit(500)]
     );
     if (response.documents && response.documents.length > 0) {
       // Exclude internal CMS system/storage documents (e.g. cms_invoices_v1, cms_packages_v1, CMS Invoices Storage)

@@ -10,8 +10,7 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 # Install Node.js if not available on the runner
 if ! command -v node >/dev/null 2>&1; then
-  brew install node@20
-  export PATH="$(brew --prefix node@20)/bin:$PATH"
+  brew install node
 fi
 
 # Install CocoaPods if not available on the runner
